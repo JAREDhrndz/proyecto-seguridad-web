@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auditoría de Logs - Sistema</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            color: #ffffff;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: #050505;
+            border-radius: 10px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+        }
+
+        .header {
+            background: radial-gradient(circle at top left, #1b5b43, #0a241b 60%, #050f0b 100%);
+            padding: 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .table-container {
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th {
+            background: #111;
+            padding: 15px;
+            font-size: 13px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #333;
+        }
+
+        td {
+            padding: 15px;
+            font-size: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #ccc;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+            color: #fff;
+        }
+
+        /* Etiquetas de colores para los Niveles de Seguridad */
+        .badge {
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-info { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid #3b82f6; }
+        .badge-error { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid #ef4444; }
+        .badge-warning { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid #f59e0b; }
+        .badge-debug { background: rgba(168, 85, 247, 0.2); color: #c084fc; border: 1px solid #a855f7; }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>Auditoría de Seguridad</h1>
+            <p>Registro estructurado de eventos del sistema (Lectura desde SQLite)</p>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Fecha y Hora</th>
+                        <th>Usuario</th>
+                        <th>Evento</th>
+                        <th>Nivel</th>
+                        <th>Detalle</th>
+                    </tr>
+                </thead>
+                <tbody id="logs-table-body">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Formateador de fecha
+        function formatearFecha(fechaString) {
+            const opciones = { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            return new Date(fechaString).toLocaleDateString('es-ES', opciones);
+        }
+
+        // Asignar clase de color según el nivel del log
+        function obtenerClaseNivel(nivel) {
+            switch(nivel) {
+                case 'INFO': return 'badge-info';
+                case 'ERROR': return 'badge-error';
+                case 'WARNING': return 'badge-warning';
+                case 'DEBUG': return 'badge-debug';
+                default: return 'badge-debug';
+            }
+        }
+
+        // Obtener los datos desde tu API
+        fetch('/ver-logs-sql')
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById('logs-table-body');
+                
+                if(data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No hay registros en la base de datos aún.</td></tr>';
+                    return;
+                }
+
+                // Invertimos el arreglo para ver los más recientes arriba
+                data.reverse().forEach(log => {
+                    const tr = document.createElement('tr');
+                    
+                    tr.innerHTML = `
+                        <td>#${log.id}</td>
+                        <td>${formatearFecha(log.fecha_hora)}</td>
+                        <td><strong>${log.usuario || 'N/A'}</strong></td>
+                        <td>${log.evento}</td>
+                        <td><span class="badge ${obtenerClaseNivel(log.nivel)}">${log.nivel}</span></td>
+                        <td>${log.detalle}</td>
+                    `;
+                    
+                    tbody.appendChild(tr);
+                });
+            })
+            .catch(error => {
+                console.error("Error al cargar los logs:", error);
+                document.getElementById('logs-table-body').innerHTML = '<tr><td colspan="6" class="empty-state" style="color: #ef4444;">Error al conectar con la base de datos.</td></tr>';
+            });
+    </script>
+
+</body>
+</html>

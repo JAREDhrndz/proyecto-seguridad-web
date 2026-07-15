@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - Auditoría</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: #050a08;
+            background-image: radial-gradient(circle at top right, #143524, #081611 60%, #030605 100%);
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .modal-icon.error-icon {
+            background: rgba(220, 38, 38, 0.1);
+            color: #ff6b6b;
+            border: 2px solid #ff6b6b;
+        }
+        .close-btn.error-btn {
+            background: #ff6b6b;
+            color: #ffffff;
+        }
+        .close-btn.error-btn:hover {
+            background: #e55a5a;
+        }
+        .dashboard-container {
+            background: rgba(20, 45, 33, 0.3);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 900px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .header h2 {
+            font-size: 24px;
+            font-weight: 500;
+        }
+        .logout-link {
+            color: #8b9a93;
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        .logout-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: rgba(7, 15, 11, 0.7);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+        .card h3 {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            color: #e2ede8;
+        }
+        .profile-info p {
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #8b9a93;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+        }
+        .profile-info p strong {
+            color: #ffffff;
+            font-weight: 500;
+        }
+        #correoActualText {
+            transition: color 0.3s ease;
+        }
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            color: #8b9a93;
+            margin-bottom: 8px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        .form-group input:focus {
+            border-color: #50e3c2;
+            box-shadow: 0 0 10px rgba(80, 227, 194, 0.1);
+        }
+        button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            background: #50e3a4;
+            color: #04100b;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+        }
+        button[type="submit"]:hover {
+            background: #3ac78b;
+            transform: translateY(-2px);
+        }
+        .admin-zone {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .admin-zone p {
+            font-size: 13px;
+            color: #8b9a93;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .admin-link {
+            display: block;
+            text-align: center;
+            background-color: rgba(220, 38, 38, 0.15); 
+            color: #ff6b6b; 
+            padding: 12px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid rgba(220, 38, 38, 0.4);
+            transition: all 0.3s ease;
+        }
+        .admin-link:hover {
+            background-color: rgba(220, 38, 38, 0.3);
+            color: #ffffff;
+            box-shadow: 0 5px 15px rgba(220, 38, 38, 0.2);
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-box {
+            background: rgba(20, 45, 33, 0.85);
+            border: 1px solid rgba(80, 227, 164, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-box {
+            transform: translateY(0);
+        }
+        .modal-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(80, 227, 164, 0.1);
+            color: #50e3a4;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 30px;
+            margin: 0 auto 20px auto;
+            border: 2px solid #50e3a4;
+        }
+        .modal-box h3 {
+            color: #ffffff;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+        .modal-box p {
+            color: #8b9a93;
+            font-size: 14px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        .close-btn {
+            background: #50e3a4;
+            color: #04100b;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+        .close-btn:hover {
+            background: #3ac78b;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="header">
+            <h2>Perfil de Usuario</h2>
+            <a href="/" class="logout-link">Volver al Login</a>
+        </div>
+        <div class="content-grid">
+            <div class="card profile-info">
+                <h3>Información de Cuenta</h3>
+                <p><strong>Usuario actual:</strong> admin</p>
+                <p><strong>Rol actual:</strong> Usuario (Básico)</p>
+                <p><strong>Correo actual:</strong> <span id="correoActualText">viejo_correo@gmail.com</span></p>
+            </div>
+            <div class="card">
+                <h3>Modificar Datos</h3>
+                <form id="form-perfil" action="/actualizar-perfil" method="POST">
+                    <div class="form-group">
+                        <label for="nuevo_correo">Nuevo Correo Electrónico</label>
+                        <input type="email" id="nuevo_correo" name="nuevo_correo" placeholder="ejemplo@correo.com" required>
+                    </div>
+                    <button type="submit">Guardar Cambios</button>
+                </form>
+            </div>
+            <div class="card admin-zone">
+                <h3>Zona del Sistema</h3>
+                <p>Acceso restringido únicamente para personal con privilegios de administrador. Todas las acciones quedan registradas en la auditoría.</p>
+                <a href="/panel-admin" class="admin-link">Entrar al Panel de Administrador</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="successModal">
+        <div class="modal-box">
+            <div class="modal-icon">✓</div>
+            <h3>Perfil Actualizado</h3>
+            <p>El correo fue modificado exitosamente. Los cambios han sido registrados en la auditoría del sistema.</p>
+            <button class="close-btn" id="closeModalBtn">Entendido</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="errorModal">
+        <div class="modal-box">
+            <div class="modal-icon error-icon">✕</div>
+            <h3 id="errorTitle">Ocurrió un error</h3>
+            <p id="errorMessage">Detalle del error aquí.</p>
+            <button class="close-btn error-btn" id="closeErrorBtn">Regresar</button>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('form-perfil');
+        const successModal = document.getElementById('successModal');
+        const closeSuccessBtn = document.getElementById('closeModalBtn');
+        const correoDisplay = document.getElementById('correoActualText'); 
+        
+        const adminLink = document.querySelector('.admin-link');
+        const errorModal = document.getElementById('errorModal');
+        const closeErrorBtn = document.getElementById('closeErrorBtn');
+        const errorTitle = document.getElementById('errorTitle');
+        const errorMessage = document.getElementById('errorMessage');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); 
+
+            const nuevoCorreo = document.getElementById('nuevo_correo').value;
+            const formData = new URLSearchParams();
+            formData.append('nuevo_correo', nuevoCorreo);
+
+            fetch('/actualizar-perfil', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: formData
+            })
+            .then(response => {
+                successModal.classList.add('active');
+                correoDisplay.textContent = nuevoCorreo;
+                correoDisplay.style.color = '#50e3a4'; 
+            })
+            .catch(error => {});
+        });
+
+        closeSuccessBtn.addEventListener('click', function() {
+            successModal.classList.remove('active');
+            document.getElementById('nuevo_correo').value = ''; 
+            correoDisplay.style.color = '#8b9a93'; 
+        });
+
+        if(adminLink) {
+            adminLink.addEventListener('click', function(e) {
+                e.preventDefault(); 
+                
+                fetch('/panel-admin')
+                    .then(response => {
+                        if (response.status === 403) {
+                            errorTitle.textContent = 'Acceso Denegado';
+                            errorMessage.textContent = 'Error 403: No tienes los privilegios de administrador necesarios para acceder a esta zona. Este intento ha sido auditado.';
+                            errorModal.classList.add('active');
+                        } else if (response.ok) {
+                            window.location.href = '/panel-admin';
+                        }
+                    })
+                    .catch(error => {});
+            });
+        }
+
+        if(closeErrorBtn) {
+            closeErrorBtn.addEventListener('click', () => {
+                errorModal.classList.remove('active');
+            });
+        }
+    </script>
+</body>
+</html>
